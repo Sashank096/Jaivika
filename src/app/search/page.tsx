@@ -1,0 +1,4 @@
+'use client';
+import { useState } from 'react';
+import { ProductGrid } from '@/components/ProductGrid';
+export default function SearchPage(){const[q,setQ]=useState('');return <div className="mx-auto min-h-[60vh] max-w-7xl px-5 py-12"><p className="text-xs uppercase tracking-[.18em] text-[#a76570]">Find your style</p><h1 className="mt-2 font-serif text-5xl">Search</h1><form onSubmit={e=>e.preventDefault()} className="mt-7 flex max-w-xl"><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search kurtis, dresses, sarees…" className="flex-1 border border-[#ddd1c2] px-5 py-4 outline-none"/><button className="bg-[#24211f] px-6 text-xs uppercase text-white">Search</button></form><p className="mt-8 text-sm text-[#777068]">Showing the current collection{q?` matching “${q}”`:''}.</p><div className="mt-6"><ProductGrid limit={24}/></div></div>}

@@ -18,7 +18,7 @@ export function Header() {
         <div className="flex items-center gap-3 text-[#3f3a36]">
           <Link href="/search" className="icon-button" aria-label="Search"><Search size={19} strokeWidth={1.6}/></Link>
           <Link href="/wishlist" className="icon-button hidden sm:grid" aria-label="Wishlist"><Heart size={19} strokeWidth={1.6}/></Link>
-          <Link href="/account" className="icon-button hidden sm:grid" aria-label="Account"><UserRound size={19} strokeWidth={1.6}/></Link>
+          <Link href="/login" className="icon-button hidden sm:grid" aria-label="Account"><UserRound size={19} strokeWidth={1.6}/></Link>
           <Link href="/cart" className="icon-button relative" aria-label="Cart"><ShoppingBag size={19} strokeWidth={1.6}/></Link>
         </div>
       </div>

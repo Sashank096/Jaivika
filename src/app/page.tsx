@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ProductGrid } from '@/components/ProductGrid';
 
 const collections = [
   { name: 'Western Wear', description: 'Effortless silhouettes', href: '/products?category=Western+Wear' },
@@ -43,9 +44,9 @@ export default function Home() {
       </section>
 
       <section className="bg-[#f2eadf]">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 lg:grid-cols-[1fr_1fr] lg:px-8">
-          <div><p className="text-xs uppercase tracking-[0.22em] text-[#a76570]">Coming live with Supabase</p><h2 className="mt-3 font-serif text-4xl">Products will appear here automatically</h2></div>
-          <p className="max-w-xl leading-7 text-[#68615b]">Once the database is connected, featured products, new arrivals, inventory and categories will load directly from the Jaivika admin dashboard—no redeployment required.</p>
+        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
+          <div className="mb-8 flex items-end justify-between"><div><p className="text-xs uppercase tracking-[0.22em] text-[#a76570]">Just arrived</p><h2 className="mt-2 font-serif text-4xl md:text-5xl">New in the Boutique</h2></div><Link href="/products" className="hidden border-b border-[#24211f] pb-1 text-xs uppercase tracking-[0.12em] sm:block">Shop all</Link></div>
+          <ProductGrid limit={8}/>
         </div>
       </section>
     </>
