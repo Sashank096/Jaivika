@@ -24,7 +24,17 @@ export function ProductGrid({ featured=false, limit=8, search='', category='' }:
         const needle=search.trim().toLowerCase();
         filtered=filtered.filter(p=>p.name.toLowerCase().includes(needle)||p.categories?.name?.toLowerCase().includes(needle));
       }
-      if(category.trim()) filtered=filtered.filter(p=>p.categories?.name?.toLowerCase()===category.trim().toLowerCase());
+      if(category.trim()) {
+        const selected=category.trim().toLowerCase();
+        const aliases:Record<string,string[]>={
+          'western wear':['western wear','tops','shirts','t-shirts','jeans','trousers','skirts','dresses','co-ord sets','jumpsuits','jackets','dresses'],
+          'ethnic wear':['ethnic wear','kurtis','kurtas','salwar suits','anarkali suits','ethnic sets','sarees','lehengas','traditional dresses'],
+          'fusion wear':['indo-western / fusion wear','fusion wear','fusion kurtis','indo-western dresses','fusion co-ord sets','contemporary ethnic wear'],
+          'occasion wear':['occasion wear','party wear','festive wear','wedding guest outfits','special occasion dresses'],
+          'casual wear':['casual wear','everyday tops','casual dresses','comfortable trousers','everyday ethnic wear']
+        };
+        filtered=filtered.filter(p=>aliases[selected]?.includes(p.categories?.name?.toLowerCase()||''));
+      }
       setProducts(filtered.slice(0,limit) as Product[]);setLoading(false);
     });
   },[featured,limit,search,category]);
