@@ -33,4 +33,3 @@ Set the environment variables in the Vercel project. Never use `SUPABASE_SERVICE
 
 - Email: sathisashankreddy@gmail.com
 - WhatsApp: +91 83418 36788
-
