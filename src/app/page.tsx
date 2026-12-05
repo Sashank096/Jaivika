@@ -11,10 +11,10 @@ export default function Home() {
   return (
     <>
       <section className="hero-pattern border-b border-[#eee5d8] bg-[#f5efe4]">
-        <div className="mx-auto grid min-h-[540px] max-w-7xl items-center gap-10 px-5 py-16 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+        <div className="mx-auto grid min-h-[620px] max-w-7xl items-center gap-8 px-4 py-10 sm:px-5 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
           <div className="max-w-xl">
             <p className="mb-5 text-xs uppercase tracking-[0.28em] text-[#a76570]">Curated for your every mood</p>
-            <h1 className="font-serif text-6xl leading-[0.94] text-[#24211f] md:text-7xl">Clothes that feel like <em className="font-normal text-[#a76570]">you.</em></h1>
+            <h1 className="font-serif text-5xl leading-[0.96] text-[#24211f] sm:text-6xl md:text-7xl">Clothes that feel like <em className="font-normal text-[#a76570]">you.</em></h1>
             <p className="mt-7 max-w-md text-base leading-7 text-[#68615b]">Discover western, ethnic and occasion wear selected for comfort, confidence and timeless style.</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/products" className="bg-[#24211f] px-7 py-4 text-xs uppercase tracking-[0.16em] text-white">Shop Collection</Link>

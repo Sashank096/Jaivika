@@ -10,16 +10,24 @@ type Product = {
   product_variants:{stock_quantity:number}[];
 };
 
-export function ProductGrid({ featured=false, limit=8 }: { featured?:boolean; limit?:number }) {
+export function ProductGrid({ featured=false, limit=8, search='', category='' }: { featured?:boolean; limit?:number; search?:string; category?:string }) {
   const [products,setProducts]=useState<Product[]>([]);
   const [loading,setLoading]=useState(true);
 
   useEffect(()=>{
     const supabase=createClient();
-    let query=supabase.from('products').select('id,name,slug,selling_price,original_price,featured,product_images(public_url,is_primary,alt_text),product_variants(stock_quantity)').eq('active',true).is('archived_at',null).order('created_at',{ascending:false}).limit(limit);
+    let query=supabase.from('products').select('id,name,slug,selling_price,original_price,featured,categories(name),product_images(public_url,is_primary,alt_text),product_variants(stock_quantity)').eq('active',true).is('archived_at',null).order('created_at',{ascending:false}).limit(Math.max(limit,100));
     if(featured) query=query.eq('featured',true);
-    query.then(({data})=>{setProducts((data||[]) as Product[]);setLoading(false)});
-  },[featured,limit]);
+    query.then(({data})=>{
+      let filtered=(data||[]) as any[];
+      if(search.trim()){
+        const needle=search.trim().toLowerCase();
+        filtered=filtered.filter(p=>p.name.toLowerCase().includes(needle)||p.categories?.name?.toLowerCase().includes(needle));
+      }
+      if(category.trim()) filtered=filtered.filter(p=>p.categories?.name?.toLowerCase()===category.trim().toLowerCase());
+      setProducts(filtered.slice(0,limit) as Product[]);setLoading(false);
+    });
+  },[featured,limit,search,category]);
 
   if(loading) return <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[1,2,3,4].map(i=> <div key={i} className="aspect-[3/4] animate-pulse bg-[#ebe3d7]"/> )}</div>;
   if(!products.length) return <div className="border border-dashed border-[#d8ccbD] px-6 py-12 text-center text-sm text-[#777068]">A curated collection is being prepared. Please check back soon.</div>;

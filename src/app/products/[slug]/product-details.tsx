@@ -38,6 +38,22 @@ export default function ProductDetails({slug}:{slug:string}) {
   setMessage(error?'Could not update cart.':`Added ${quantity} item${quantity>1?'s':''} to cart.`);
  };
 
+ const toggleWishlist=async()=>{
+  const s=createClient();
+  const {data:{user}}=await s.auth.getUser();
+  if(!user){
+   const raw=localStorage.getItem('jaivika_guest_wishlist');
+   const guest=raw?JSON.parse(raw):[];
+   const exists=guest.some((item:any)=>item.id===product.id);
+   const next=exists?guest.filter((item:any)=>item.id!==product.id):[...guest,{id:product.id,name:product.name,slug:product.slug,selling_price:product.selling_price,image:product.product_images?.[0]?.public_url||null}];
+   localStorage.setItem('jaivika_guest_wishlist',JSON.stringify(next));
+   setMessage(exists?'Removed from wishlist.':'Added to wishlist.');
+   return;
+  }
+  const {data:existing}=await s.from('wishlist_items').select('product_id').eq('user_id',user.id).eq('product_id',product.id).maybeSingle();
+  if(existing){await s.from('wishlist_items').delete().eq('user_id',user.id).eq('product_id',product.id);setMessage('Removed from wishlist.')}else{const {error}=await s.from('wishlist_items').insert({user_id:user.id,product_id:product.id});setMessage(error?'Could not update wishlist.':'Added to wishlist.')}
+ };
+
  const share=async()=>{
   const text=`${product.name} — ₹${Number(product.selling_price).toLocaleString('en-IN')} — ${window.location.href}`;
   if(navigator.share)await navigator.share({title:product.name,text,url:window.location.href});
@@ -52,6 +68,6 @@ export default function ProductDetails({slug}:{slug:string}) {
   <p className="mt-6 leading-7 text-[#69625c]">{product.description||'A beautifully considered Jaivika piece.'}</p>
   <div className="mt-8"><p className="mb-3 text-xs uppercase tracking-[.14em]">Select size & color</p><div className="flex flex-wrap gap-2">{product.product_variants?.map((v:any)=><button key={v.id} onClick={()=>setVariant(v)} className={`border px-4 py-3 text-sm ${variant?.id===v.id?'border-[#24211f] bg-[#24211f] text-white':'border-[#ddd1c2]'}`}>{[v.size,v.color].filter(Boolean).join(' / ')||'Free size'}<span className="block text-[10px] opacity-70">{v.stock_quantity>0?`${v.stock_quantity} in stock`:'Out of stock'}</span></button>)}</div></div>
   <div className="mt-7 flex gap-3"><div className="flex border border-[#ddd1c2]"><button onClick={()=>setQuantity(q=>Math.max(1,q-1))} className="w-11">−</button><span className="grid w-11 place-items-center border-x border-[#ddd1c2]">{quantity}</span><button onClick={()=>setQuantity(q=>Math.min(stock||99,q+1))} className="w-11">+</button></div><button onClick={addCart} disabled={!variant||stock<=0} className="flex-1 bg-[#24211f] px-6 py-4 text-xs uppercase tracking-[.14em] text-white disabled:opacity-40">Add to cart</button></div>
-  <div className="mt-3 grid grid-cols-2 gap-3"><button className="border border-[#ddd1c2] px-5 py-3 text-xs uppercase"><Heart className="mr-2 inline" size={15}/>Wishlist</button><button onClick={share} className="border border-[#ddd1c2] px-5 py-3 text-xs uppercase"><Share2 className="mr-2 inline" size={15}/>Share</button></div>{message&&<p className="mt-4 text-sm text-[#a76570]">{message}</p>}</div>
+  <div className="mt-3 grid grid-cols-2 gap-3"><button onClick={toggleWishlist} className="border border-[#ddd1c2] px-5 py-3 text-xs uppercase"><Heart className="mr-2 inline" size={15}/>Wishlist</button><button onClick={share} className="border border-[#ddd1c2] px-5 py-3 text-xs uppercase"><Share2 className="mr-2 inline" size={15}/>Share</button></div>{message&&<p className="mt-4 text-sm text-[#a76570]">{message}</p>}</div>
  </div>;
 }
