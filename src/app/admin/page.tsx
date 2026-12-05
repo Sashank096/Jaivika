@@ -17,6 +17,9 @@ export default function AdminPage() {
   const [editing,setEditing]=useState<any|null>(null);
   const [imageFile,setImageFile]=useState<File|null>(null);
   const [uploading,setUploading]=useState(false);
+  const [adminEmail,setAdminEmail]=useState('');
+  const [adminPassword,setAdminPassword]=useState('');
+  const [loginError,setLoginError]=useState('');
   const fileRef=useRef<HTMLInputElement>(null);
 
   const refresh=async()=>{
@@ -41,6 +44,20 @@ export default function AdminPage() {
       setLoading(false);
     });
   },[]);
+
+  const adminLogin=async(e:React.FormEvent)=>{
+    e.preventDefault();setLoginError('');
+    const s=createClient();
+    const {error}=await s.auth.signInWithPassword({email:adminEmail,password:adminPassword});
+    if(error){setLoginError(error.message);return}
+    const {data:{user}}=await s.auth.getUser();
+    if(!user){setLoginError('Unable to verify the admin account.');return}
+    const {data:profile}=await s.from('profiles').select('role').eq('id',user.id).maybeSingle();
+    if(profile?.role!=='admin'){setLoginError('This account does not have administrator access.');await s.auth.signOut();return}
+    setAllowed(true);
+    const [{data:ps},{data:cs}]=await Promise.all([s.from('products').select('*,categories(name),product_images(*),product_variants(*)').order('created_at',{ascending:false}),s.from('categories').select('*').eq('active',true).order('sort_order')]);
+    setProducts(ps||[]);setCategories(cs||[]);
+  };
 
   const saveProduct=async(e:React.FormEvent)=>{
     e.preventDefault();setMessage('');setUploading(true);
@@ -88,7 +105,7 @@ export default function AdminPage() {
   };
 
   if(loading)return <div className="min-h-[60vh] bg-[#f7f3eb] p-10">Loading admin dashboard…</div>;
-  if(!allowed)return <div className="mx-auto max-w-xl px-5 py-20"><h1 className="font-serif text-5xl">Admin access required</h1><p className="mt-5 text-sm text-[#777068]">Register or sign in with the owner account, then return to this page.</p><a href="/login" className="mt-6 inline-block bg-[#24211f] px-5 py-3 text-xs uppercase text-white">Sign in</a></div>;
+  if(!allowed)return <div className="min-h-[72vh] bg-[#f1eadf] px-5 py-12"><div className="mx-auto max-w-md border border-[#ddd1c2] bg-[#fffdf8] p-7 shadow-[0_20px_60px_rgba(70,55,40,.10)] sm:p-9"><p className="text-xs uppercase tracking-[.18em] text-[#a76570]">Private workspace</p><h1 className="mt-2 font-serif text-4xl">Admin login</h1><p className="mt-3 text-sm leading-6 text-[#777068]">Sign in with the Jaivika owner account.</p><form onSubmit={adminLogin} className="mt-7 space-y-4"><label className="block text-xs uppercase tracking-[.12em] text-[#57504a]">Email<input required type="email" value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} className="mt-2 w-full border border-[#d5c7b5] bg-white px-4 py-3 text-sm normal-case"/></label><label className="block text-xs uppercase tracking-[.12em] text-[#57504a]">Password<input required type="password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} className="mt-2 w-full border border-[#d5c7b5] bg-white px-4 py-3 text-sm"/></label><button className="w-full bg-[#24211f] px-5 py-4 text-xs uppercase tracking-[.14em] text-white">Open admin dashboard</button>{loginError&&<p className="border border-[#dfcda8] bg-[#fbf5e8] px-4 py-3 text-sm text-[#7d5d39]">{loginError}</p>}</form></div></div>;
 
   const active=products.filter(p=>p.active&&!p.archived_at).length;
   const low=products.filter(p=>p.product_variants?.some((v:any)=>v.stock_quantity>0&&v.stock_quantity<=3)).length;
