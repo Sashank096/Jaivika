@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { MessageCircle } from 'lucide-react';
 import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -15,7 +16,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         <main>{children}</main>
         <Footer />
-        <a href="https://wa.me/918341836788" target="_blank" rel="noopener noreferrer" className="whatsapp-button" aria-label="Chat with Jaivika on WhatsApp">WhatsApp</a>
+        <a href="https://wa.me/918341836788" target="_blank" rel="noopener noreferrer" className="whatsapp-button" aria-label="Chat with Jaivika on WhatsApp">
+          <MessageCircle size={26} strokeWidth={1.9} />
+        </a>
       </body>
     </html>
   );
