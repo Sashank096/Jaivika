@@ -1,7 +1,30 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 
 export function Header() {
+  const [cartCount,setCartCount]=useState(0);
+
+  useEffect(()=>{
+    const update=async()=>{
+      const s=createClient();
+      const {data:{user}}=await s.auth.getUser();
+      if(user){
+        const {data}=await s.from('cart_items').select('quantity').eq('user_id',user.id);
+        setCartCount((data||[]).reduce((sum:any,item:any)=>sum+item.quantity,0));
+      }else{
+        const raw=localStorage.getItem('jaivika_guest_cart');
+        const guest=raw?JSON.parse(raw):[];
+        setCartCount(guest.reduce((sum:number,item:any)=>sum+item.quantity,0));
+      }
+    };
+    update();
+    window.addEventListener('jaivika-cart-updated',update);
+    return()=>window.removeEventListener('jaivika-cart-updated',update);
+  },[]);
   return (
     <header className="sticky top-0 z-50 border-b border-[#e9dfd3] bg-[#fffdf8]/95 backdrop-blur">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
@@ -19,7 +42,7 @@ export function Header() {
           <Link href="/search" className="icon-button" aria-label="Search"><Search size={19} strokeWidth={1.6}/></Link>
           <Link href="/wishlist" className="icon-button hidden sm:grid" aria-label="Wishlist"><Heart size={19} strokeWidth={1.6}/></Link>
           <Link href="/login" className="icon-button hidden sm:grid" aria-label="Account"><UserRound size={19} strokeWidth={1.6}/></Link>
-          <Link href="/cart" className="icon-button relative" aria-label="Cart"><ShoppingBag size={19} strokeWidth={1.6}/></Link>
+          <Link href="/cart" className="icon-button relative" aria-label="Cart"><ShoppingBag size={19} strokeWidth={1.6}/>{cartCount>0&&<span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#a76570] px-1 text-[9px] font-semibold text-white">{cartCount}</span>}</Link>
         </div>
       </div>
     </header>
