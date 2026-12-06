@@ -1,4 +1,4 @@
-# Jaivika
+#  Jaivika
 
 Production-oriented women’s fashion boutique application built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
